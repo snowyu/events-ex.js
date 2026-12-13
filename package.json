@@ -42,6 +42,15 @@
       "require": "./lib/index.js"
     }
   },
+  "files": [
+    "lib/",
+    "ability.js",
+    "CHANGES",
+    "CHANGELOG.md",
+    "LICENSE",
+    "README.md",
+    "README.cn.md"
+  ],
   "dependencies": {
     "custom-ability": "^2.3.1",
     "util-ex": "^2.7.1"
