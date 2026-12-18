@@ -1,5 +1,6 @@
 import {methods} from './wrap-event-emitter'
 import registerPipe, {snapshotTargets} from './util/register-pipe'
+import {chainHop, takeChain} from './util/chain-hop'
 import throwsUnhandledError from './util/throws-unhandled-error'
 import validObject from './util/valid-object'
 
@@ -8,6 +9,7 @@ const emit = methods.emitAsync
 /**
  * Creates a pipeline between two event emitters, so that any events emitted by the first emitter are also emitted by the second emitter.
  * An 'error' event is only forwarded to targets that have their own 'error' listener, so an error handled by the first emitter cannot make its emitAsync reject.
+ * Chains: when a target is itself a piped source, the event reaches that source's own pipes too. Every emitter receives the event at most once per emit, whichever path it arrives by, and cycles terminate.
  *
  * @param {import('./event-emitter').EventEmitter} e1 - The first event emitter.
  * @param {import('./event-emitter').EventEmitter} e2 - The second event emitter.
@@ -33,14 +35,17 @@ export function pipeAsync(e1, e2/* , name, options */) {
 
   return registerPipe(e1, e2, name, function (pipes) {
     return async function () {
+      const delivered = takeChain(this)
       const data = snapshotTargets(pipes)
       const asyncMode = options.asyncMode || 'serial'
       const resultMode = options.resultMode
 
       const forward = async (target, args) => {
+        if (delivered.has(target)) {return}
         if (throwsUnhandledError(target, args)) {return}
+        delivered.add(target)
         const fn = target[name] || target.emitAsync || emit
-        return fn.apply(target, args)
+        return chainHop(fn, target, args, delivered)
       }
 
       // Read signal from source emitter's runtime options, if configured

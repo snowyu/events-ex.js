@@ -1,13 +1,10 @@
 import {methods} from './wrap-event-emitter'
 import registerPipe, {snapshotTargets} from './util/register-pipe'
+import {chainHop, takeChain} from './util/chain-hop'
 import throwsUnhandledError from './util/throws-unhandled-error'
 import validObject from './util/valid-object'
 
 const emit = methods.emit
-
-// The targets already delivered during the current sync emit, threaded
-// through nested patched emits so a diamond or cycle delivers only once.
-let deliveredTargets = null
 
 /**
  * Creates a pipeline between two event emitters, so that any events emitted by the first emitter are also emitted by the second emitter.
@@ -27,22 +24,15 @@ export function pipe(e1, e2/* , name */) {
 
 	return registerPipe(e1, e2, name, function (pipes) {
 		return function () {
+			const delivered = takeChain(this)
 			const data = snapshotTargets(pipes)
 			emit.apply(this, arguments)
-			const outer = deliveredTargets
-			const delivered = outer || new Set([this])
-			deliveredTargets = delivered
-			try {
-				let emitter
-				for (let i = 0; (emitter = data[i]); ++i) {
-					if (delivered.has(emitter)) {continue}
-					if (throwsUnhandledError(emitter, arguments)) {continue}
-					delivered.add(emitter)
-					const fn = emitter[name] || emit
-					fn.apply(emitter, arguments)
-				}
-			} finally {
-				deliveredTargets = outer
+			let emitter
+			for (let i = 0; (emitter = data[i]); ++i) {
+				if (delivered.has(emitter)) {continue}
+				if (throwsUnhandledError(emitter, arguments)) {continue}
+				delivered.add(emitter)
+				chainHop(emitter[name] || emit, emitter, arguments, delivered)
 			}
 		}
 	})
