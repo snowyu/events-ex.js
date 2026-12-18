@@ -203,8 +203,8 @@ try {
 | **`signal`** | `AbortSignal` | 通过 `AbortController` 创建的信号，用于取消异步事件发射。仅在 `configure()` 中传递，不会固化到实例上。 |
 | **`raiseError`** | `true` | 立即抛出所有监听器错误。并发模式下多个错误会聚合为 `AggregateError`。 |
 | | `false` | 静默吞掉监听器错误。与 `signal` 配合时可在串行模式下打断正在执行的监听器（启用 `Promise.race`）。 |
-| | `null` | **(同步 `emit` 默认值)** 仅针对 `error` 事件：无 error 监听器时抛出（Node.js 默认行为）。 |
-| | `undefined` | **(默认值)** 对 `emitAsync` 等同于 `false`。保持现有行为不变。 |
+| | `null` | 仅针对 `'error'` 事件：先执行监听器，随后必定抛出（`emit` 抛出，`emitAsync` reject）。 |
+| | `undefined` | **(默认值)** `emit` 沿用 Node.js 语义：`'error'` 无监听器时才抛出。对 `emitAsync` 等同于 `false`。 |
 
 > 💡 **提示**：以上所有选项均可通过 `this.config` 在监听器内部自省。参见[通过 this.config 检查发射配置](#通过-thisconfig-检查发射配置)小节。
 

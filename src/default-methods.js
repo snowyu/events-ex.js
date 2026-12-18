@@ -22,10 +22,11 @@ export function getEventableMethods(aClass) {
      * @param {string} [options.resultMode='last'] - The strategy for handling multiple return values ('last', 'first', 'collect').
      * @param {AbortSignal} [options.signal] - An AbortSignal to cancel async event emission.
      * @param {boolean|null} [options.raiseError] - Controls error handling behavior:
-     *   - `true`: Always throw listener errors immediately.
-     *   - `false`: Silently swallow listener errors.
-     *   - `null`: Throw only for 'error' events with no error listeners (Node.js default).
-     *   - `undefined` (default): Same as `false` for emitAsync.
+     *   - `true`: Always throw listener errors immediately, bypassing 'error' listeners.
+     *   - `false`: Silently swallow listener errors; an 'error' emit never throws.
+     *   - `null`: For 'error' events, run the listeners first, then always raise.
+     *   - `undefined` (default): Node semantics for emit (throw an unhandled 'error'),
+     *     same as `false` for emitAsync.
      * @returns {import('./event-emitter').EventEmitter} A proxy object representing the configured EventEmitter.
      */
     configure(options) {

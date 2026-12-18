@@ -15,7 +15,7 @@ import {createAbortError} from './consts'
  * @param {Object} [options] - Optional configuration.
  * @param {AbortSignal} [options.signal] - An AbortSignal to cancel the wait.
  * @param {boolean|null} [options.raiseError] - Controls behavior when an 'error' event is emitted:
- *   - `true` / `undefined` (default): The promise rejects with the error.
+ *   - `true` / `null` / `undefined` (default): The promise rejects with the error.
  *   - `false`: The promise resolves with the error object instead of rejecting.
  * @returns {Promise<import('./event').Event>} - A promise that resolves with the Event object.
  *   The resolved Event has `type`, `target`, `result`, and `config` (if the emitter had emission options configured).
