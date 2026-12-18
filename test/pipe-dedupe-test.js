@@ -63,4 +63,22 @@ describe('pipe duplicate registration', () => {
 		assert.strictEqual(got, 1);
 	});
 
+	it('double close of one handle does not affect the other', () => {
+		const x = ee(), y = ee();
+		let got = 0;
+		y.on('foo', () => ++got);
+
+		const p1 = pipe(x, y);
+		const p2 = pipe(x, y);
+
+		p1.close();
+		p1.close();
+		x.emit('foo');
+		assert.strictEqual(got, 1);
+
+		p2.close();
+		x.emit('foo');
+		assert.strictEqual(got, 1);
+	});
+
 });

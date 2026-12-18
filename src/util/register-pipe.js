@@ -17,7 +17,7 @@ const getOwnPropertyDescriptor = Object.getOwnPropertyDescriptor
  * @param {Object} e2 - the pipe target appended to the shared target list
  * @param {string} name - the method name on e1 to patch
  * @param {function(Object): function} createMethod - receives the shared target list, returns the patched method
- * @returns {{close: function}} a handle removing e2 from the shared target list
+ * @returns {{close: function}} a handle removing one registration of e2; `close` is idempotent
  */
 export function registerPipe(e1, e2, name, createMethod) {
 	let pipes
@@ -47,8 +47,13 @@ export function registerPipe(e1, e2, name, createMethod) {
 		defineProperty(e1, name, desc.value, desc)
 	}
 
+	let closed = false
 	return {
-		close() { arrRemove.call(pipes, e2) }
+		close() {
+			if (closed) {return}
+			closed = true
+			arrRemove.call(pipes, e2)
+		}
 	}
 }
 
