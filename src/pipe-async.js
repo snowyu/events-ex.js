@@ -1,11 +1,13 @@
 import {methods} from './wrap-event-emitter'
 import registerPipe, {snapshotTargets} from './util/register-pipe'
+import throwsUnhandledError from './util/throws-unhandled-error'
 import validObject from './util/valid-object'
 
 const emit = methods.emitAsync
 
 /**
  * Creates a pipeline between two event emitters, so that any events emitted by the first emitter are also emitted by the second emitter.
+ * An 'error' event is only forwarded to targets that have their own 'error' listener, so an error handled by the first emitter cannot make its emitAsync reject.
  *
  * @param {import('./event-emitter').EventEmitter} e1 - The first event emitter.
  * @param {import('./event-emitter').EventEmitter} e2 - The second event emitter.
@@ -36,6 +38,7 @@ export function pipeAsync(e1, e2/* , name, options */) {
       const resultMode = options.resultMode
 
       const forward = async (target, args) => {
+        if (throwsUnhandledError(target, args)) {return}
         const fn = target[name] || target.emitAsync || emit
         return fn.apply(target, args)
       }
