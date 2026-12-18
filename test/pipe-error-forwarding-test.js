@@ -192,4 +192,41 @@ describe('pipe error hop and raiseError', () => {
 		assert.throws(() => y.emit('error', new Error('boom')));
 	});
 
+	it('pipe skips the error hop to a target in explicit null raiseError mode', () => {
+		const x = ee(), y = ee();
+		let local = 0, target = 0;
+		x.on('error', () => ++local);
+		y.setEmitterOptions({raiseError: null});
+		y.on('error', () => ++target);
+
+		pipe(x, y);
+
+		x.emit('error', new Error('boom'));
+		assert.strictEqual(local, 1, 'source listener still runs');
+		assert.strictEqual(target, 0, 'null-mode target rethrows after handling, so it is skipped');
+	});
+
+	it('pipeAsync does not reject when the target is in explicit null raiseError mode', async () => {
+		const x = ee(), y = ee();
+		let local = 0, target = 0;
+		x.on('error', () => ++local);
+		y.setEmitterOptions({raiseError: null});
+		y.on('error', () => ++target);
+
+		pipeAsync(x, y);
+
+		await x.emitAsync('error', new Error('boom'));
+		assert.strictEqual(local, 1, 'source listener still runs');
+		assert.strictEqual(target, 0, 'null-mode target rethrows after handling, so it is skipped');
+	});
+
+	it('direct emit on a null-mode target still throws after handling', () => {
+		const y = ee();
+		let ran = 0;
+		y.setEmitterOptions({raiseError: null});
+		y.on('error', () => ++ran);
+		assert.throws(() => y.emit('error', new Error('boom')));
+		assert.strictEqual(ran, 1);
+	});
+
 });

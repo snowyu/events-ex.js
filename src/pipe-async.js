@@ -8,7 +8,7 @@ const emit = methods.emitAsync
 
 /**
  * Creates a pipeline between two event emitters, so that any events emitted by the first emitter are also emitted by the second emitter.
- * An 'error' event is only forwarded to targets that cannot throw it back: targets with their own 'error' listener, or with raiseError: false. Targets without an 'error' listener, or with raiseError: true, are skipped, so an error handled by the first emitter never makes its emitAsync reject.
+ * An 'error' event is only forwarded to targets that cannot throw it back: targets with their own 'error' listener, or with raiseError: false. Targets without an 'error' listener, or with raiseError: true or null, are skipped, so an error handled by the first emitter never makes its emitAsync reject.
  * Chains: when a target is itself a piped source, the event reaches that source's own pipes too. Every emitter receives the event at most once per emit, whichever path it arrives by, and cycles terminate.
  *
  * @param {import('./event-emitter').EventEmitter} e1 - The first event emitter.

@@ -4,9 +4,10 @@ import getEmitterOptions from './get-emitter-options'
  * Whether forwarding an emit of `args` to `target` would throw back at the
  * source. Mirrors the throw condition of the emit implementation for every
  * raiseError mode:
- * - raiseError: true throws no matter what listeners exist;
+ * - raiseError: true throws in _emit; explicit raiseError: null rethrows in
+ *   emit after dispatch — either mode throws for any 'error' emit;
  * - an exact 'error' listener (read through the prototype chain) prevents
- *   the unhandled-error throw;
+ *   the unhandled-error throw of the other modes;
  * - without a listener, the unhandled 'error' throws unless raiseError: false.
  * It predicts the emitter's own behavior, not what a listener may throw.
  *
@@ -16,9 +17,9 @@ import getEmitterOptions from './get-emitter-options'
  */
 export default function throwsOnEmit(target, args) {
 	if (args[0] !== 'error') {return false}
-	const options = getEmitterOptions(target)
-	if (options.raiseError === true) {return true}
+	const mode = getEmitterOptions(target).raiseError
+	if (mode === true || mode === null) {return true}
 	const events = target._events
 	if (events && events['error']) {return false}
-	return options.raiseError !== false
+	return mode !== false
 }
