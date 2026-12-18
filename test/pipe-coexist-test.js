@@ -50,8 +50,8 @@ describe('pipe + pipeAsync coexist', () => {
 		x.emit('sync');
 		await x.emitAsync('async');
 
-		assert.isAbove(syncGot, 0);
-		assert.isAbove(asyncGot, 0);
+		assert.strictEqual(syncGot, 1);
+		assert.strictEqual(asyncGot, 1);
 	});
 
 	it('second pipe of the same variant reuses the patched method', async () => {

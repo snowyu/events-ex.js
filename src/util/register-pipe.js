@@ -52,4 +52,15 @@ export function registerPipe(e1, e2, name, createMethod) {
 	}
 }
 
+/**
+ * Snapshot of the live pipe targets for one emit.
+ * A target registered several times is still delivered to only once.
+ *
+ * @param {Array.<Object>} pipes - the shared target list
+ * @returns {Array.<Object>} unique targets, in registration order
+ */
+export function snapshotTargets(pipes) {
+	return Array.from(new Set(pipes))
+}
+
 export default registerPipe
