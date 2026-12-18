@@ -1,5 +1,6 @@
 import {defineProperty, isArray, isFunction, isNumber, isObject, isRegExp as _isRegExp, isUndefined, isRegExpStr, toRegExp } from 'util-ex'
 import './util/promise-any'
+import getEmitterOptions from './util/get-emitter-options'
 import {RegExpEventSymbol, createAbortError} from './consts'
 import {Event} from './event';
 
@@ -190,7 +191,7 @@ export function getEventableMethods(aClass) {
       if (!r) {return}
       const args = r.args
       const listeners = r.listeners
-      const opts = _getOptions(this)
+      const opts = getEmitterOptions(this)
       const evt = Event(this, r.type, opts)
       const errs = []
       let _throwErr
@@ -230,7 +231,7 @@ export function getEventableMethods(aClass) {
      * @returns {Promise<*>} A promise that resolves with the result of the event.
      */
     async emitAsync(/* type, msg , ... */) {
-      const options = Object.assign({}, this._emitterOptions, this._eeRuntimeOptions)
+      const options = getEmitterOptions(this)
       if (options.signal && options.signal.aborted) {
         throw createAbortError()
       }
@@ -420,16 +421,6 @@ export function getEventableMethods(aClass) {
 
 export default getEventableMethods
 
-/**
- * Merges instance-level emitter options with per-call runtime options.
- * Runtime options (set via configure()) take precedence.
- * @param {Object} self - The emitter instance.
- * @returns {Object} Merged options.
- */
-function _getOptions(self) {
-  return Object.assign({}, self._emitterOptions, self._eeRuntimeOptions)
-}
-
 function _emit(type, msg) {
   const data = this._events
   let listeners
@@ -444,7 +435,7 @@ function _emit(type, msg) {
     }
   }
   if (type === 'error') {
-    const opts = _getOptions(this)
+    const opts = getEmitterOptions(this)
     // raiseError: true → always throw, bypass listener dispatch
     if (opts.raiseError === true) {
       /* v8 ignore next — msg is guaranteed truthy here; falsy case is caught by earlier !msg check */
@@ -454,7 +445,7 @@ function _emit(type, msg) {
   }
   // If there is no 'error' event listener then throw.
   if (!listeners && type === 'error') {
-    const opts = _getOptions(this)
+    const opts = getEmitterOptions(this)
     // raiseError: false → silently return, never throw
     if (opts.raiseError === false) {
       return

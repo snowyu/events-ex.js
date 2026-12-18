@@ -84,3 +84,112 @@ describe('pipe error forwarding', () => {
 	});
 
 });
+
+describe('pipe error hop and raiseError', () => {
+
+	it('pipe skips the error hop to a target with raiseError: true', () => {
+		const x = ee(), y = ee();
+		let local = 0, target = 0;
+		x.on('error', () => ++local);
+		y.setEmitterOptions({raiseError: true});
+		y.on('error', () => ++target);
+
+		pipe(x, y);
+
+		x.emit('error', new Error('boom'));
+		assert.strictEqual(local, 1, 'source listener still runs');
+		assert.strictEqual(target, 0, 'raised target never receives the error');
+	});
+
+	it('pipeAsync does not reject when the target has raiseError: true', async () => {
+		const x = ee(), y = ee();
+		let local = 0, target = 0;
+		x.on('error', () => ++local);
+		y.setEmitterOptions({raiseError: true});
+		y.on('error', () => ++target);
+
+		pipeAsync(x, y);
+
+		await x.emitAsync('error', new Error('boom'));
+		assert.strictEqual(local, 1, 'source listener still runs');
+		assert.strictEqual(target, 0, 'raised target never receives the error');
+	});
+
+	it('the guard honors runtime options set via configure()', () => {
+		const x = ee(), y = ee().configure({raiseError: true});
+		let local = 0, target = 0;
+		x.on('error', () => ++local);
+		y.on('error', () => ++target);
+
+		pipe(x, y);
+
+		x.emit('error', new Error('boom'));
+		assert.strictEqual(local, 1, 'source listener still runs');
+		assert.strictEqual(target, 0, 'configured raised target never receives the error');
+	});
+
+	it('the guard honors a runtime raiseError: false over an emitter option of true', () => {
+		const x = ee();
+		const base = ee();
+		base.setEmitterOptions({raiseError: true});
+		const y = base.configure({raiseError: false});
+		let forwarded = 0;
+		x.on('error', () => {});
+		y.on('error', () => ++forwarded);
+
+		pipe(x, y);
+
+		x.emit('error', new Error('boom'));
+		assert.strictEqual(forwarded, 1, 'swallowing target receives the error');
+	});
+
+	it('pipe forwards error through a listener-less raiseError: false target in a chain', () => {
+		const x = ee(), mid = ee(), leaf = ee();
+		let local = 0, got = 0;
+		x.on('error', () => ++local);
+		mid.setEmitterOptions({raiseError: false});
+		leaf.on('error', () => ++got);
+
+		pipe(x, mid);
+		pipe(mid, leaf);
+
+		x.emit('error', new Error('boom'));
+		assert.strictEqual(local, 1, 'source listener still runs');
+		assert.strictEqual(got, 1, 'the hop is safe, so the chain stays reachable');
+	});
+
+	it('pipeAsync forwards error through a listener-less raiseError: false target in a chain', async () => {
+		const x = ee(), mid = ee(), leaf = ee();
+		let local = 0, got = 0;
+		x.on('error', () => ++local);
+		mid.setEmitterOptions({raiseError: false});
+		leaf.on('error', () => ++got);
+
+		pipeAsync(x, mid);
+		pipeAsync(mid, leaf);
+
+		await x.emitAsync('error', new Error('boom'));
+		assert.strictEqual(local, 1, 'source listener still runs');
+		assert.strictEqual(got, 1, 'the hop is safe, so the chain stays reachable');
+	});
+
+	it('a target with raiseError: true still receives non-error events', () => {
+		const x = ee(), y = ee();
+		let got = 0;
+		y.setEmitterOptions({raiseError: true});
+		y.on('foo', () => ++got);
+
+		pipe(x, y);
+
+		x.emit('foo');
+		assert.strictEqual(got, 1);
+	});
+
+	it('direct emit on a target with raiseError: true still throws', () => {
+		const y = ee();
+		y.setEmitterOptions({raiseError: true});
+		y.on('error', () => {});
+		assert.throws(() => y.emit('error', new Error('boom')));
+	});
+
+});
