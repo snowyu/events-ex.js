@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.5.1](https://github.com///compare/v2.5.0...v2.5.1) (2026-12-18)
+
+### Bug Fixes
+
+* **hooks:** repair dead pre-commit configuration ([fecdb41](https://github.com///commit/fecdb4152768e4697c26c3be2f9de401579ccb75))
+* **package:** whitelist published files, drop .npmignore ([d2f4c6e](https://github.com///commit/d2f4c6e5509d1ea5cbab677db2b2482824260b03))
+* **pipe:** chain sync pipes through the target's own emit ([8a74388](https://github.com///commit/8a74388bb4cb8171bd8e96ce84e315e6dc286672)), closes [#4](https://github.com///issues/4)
+* **pipe:** deliver each event once per target on repeated registration ([29e9d4e](https://github.com///commit/29e9d4ea17c968f0e7ea3faf6b0b846671582241)), closes [#3](https://github.com///issues/3), references [#1](https://github.com///issues/1)
+* **pipe:** guard method patching per name so pipe and pipeAsync coexist ([7df5be8](https://github.com///commit/7df5be84b7ba44c4bd439094bac3f5037906199f)), closes [#1](https://github.com///issues/1)
+* **pipe:** make handle close idempotent ([73aee54](https://github.com///commit/73aee54ab10fbaee33eecb89d8570adc6a6d5447))
+* **pipe:** make the error hop guard mirror every raiseError mode ([f02fd8e](https://github.com///commit/f02fd8e9282ca683b97dccbb3aa16c0eace1bc89))
+* **pipe:** mirror emit's listener lookup in the error hop guard ([66db71f](https://github.com///commit/66db71fc62cd4e7b902ef62780d31ace0e0b7e14))
+* **pipe:** share one chain context across sync and async hops ([535554e](https://github.com///commit/535554eb345567439d92c965cb314250af7e2140)), closes [#5](https://github.com///issues/5)
+* **pipe:** skip error hops to targets in explicit null raiseError mode ([fcade10](https://github.com///commit/fcade1046bdc59c5d0a83a69cd1bec0cfcc324ed))
+* **pipe:** skip the error hop to targets without an error listener ([59c008e](https://github.com///commit/59c008e297bb0fe3101f0946db0452add512dcc9)), closes [#2](https://github.com///issues/2)
+
 ## [2.5.0](https://github.com/snowyu/events-ex.js/compare/v2.4.3...v2.5.0) (2026-07-14)
 
 
