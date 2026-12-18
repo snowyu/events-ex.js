@@ -8,7 +8,7 @@
 
 > **unify**(`e1`, `e2`): `void`
 
-Defined in: [src/unify.js:17](https://github.com/snowyu/events-ex.js/blob/dfafa626c9ca8a0c4a512183ccc8e07750acda01/src/unify.js#L17)
+Defined in: [src/unify.js:17](https://github.com/snowyu/events-ex.js/blob/ab6425664fdb87c93407f72ea5cdc110670857e0/src/unify.js#L17)
 
 Unifies the event listeners of two event emitter objects so that they share the same set of listeners for each event.
 

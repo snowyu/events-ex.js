@@ -8,7 +8,7 @@
 
 > **allOff**(`emitter`, `type?`): [`EventEmitter`](../../event-emitter/classes/EventEmitter.md)
 
-Defined in: [src/all-off.js:12](https://github.com/snowyu/events-ex.js/blob/dfafa626c9ca8a0c4a512183ccc8e07750acda01/src/all-off.js#L12)
+Defined in: [src/all-off.js:12](https://github.com/snowyu/events-ex.js/blob/ab6425664fdb87c93407f72ea5cdc110670857e0/src/all-off.js#L12)
 
 Removes all listeners for a specific event or all events from an event emitter.
 

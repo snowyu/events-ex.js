@@ -8,7 +8,7 @@
 
 > **remove**(...`args`): `void`
 
-Defined in: [src/util/array-remove.js:5](https://github.com/snowyu/events-ex.js/blob/dfafa626c9ca8a0c4a512183ccc8e07750acda01/src/util/array-remove.js#L5)
+Defined in: [src/util/array-remove.js:5](https://github.com/snowyu/events-ex.js/blob/ab6425664fdb87c93407f72ea5cdc110670857e0/src/util/array-remove.js#L5)
 
 ## Parameters
 

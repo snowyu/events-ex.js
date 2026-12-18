@@ -230,8 +230,8 @@ try {
 | **`signal`** | `AbortSignal` | An `AbortSignal` from an `AbortController` to cancel async event emission. Only passed via `configure()`, not stored on the instance. |
 | **`raiseError`** | `true` | Throws all listener errors immediately. Parallel mode aggregates multiple errors into an `AggregateError`. |
 | | `false` | Silently swallows listener errors. Used with `signal` to interrupt an executing listener in serial mode (added `Promise.race`). |
-| | `null` | **(Default for sync `emit`)** For `'error'` events only: throws if there are no error listeners (Node.js default behavior). |
-| | `undefined` | **(Default)** Same as `false` for `emitAsync`. Keeps existing behavior unchanged. |
+| | `null` | For `'error'` events only: listeners run first, then the error is always raised (`emit` throws, `emitAsync` rejects). |
+| | `undefined` | **(Default)** Node.js semantics for `emit`: throws only when an `'error'` event has no listeners. Same as `false` for `emitAsync`. |
 
 > 💡 **Tip**: All these options are available for introspection inside listeners via `this.config`. See the [Inspecting Emission Configuration](#inspecting-emission-configuration-via-thisconfig) section.
 
@@ -346,7 +346,7 @@ If the provided `AbortSignal` is aborted, the promise rejects with an `AbortErro
 - `options` _(Object)_: Optional configuration.
   - `signal` _(AbortSignal)_: An AbortSignal to cancel the wait.
   - `raiseError` _(boolean|null)_: Controls behavior when an `'error'` event is emitted on the emitter.
-    - `true` / `undefined` **(default)**: The promise rejects with the error.
+    - `true` / `null` / `undefined` **(default)**: The promise rejects with the error.
     - `false`: The promise resolves with the error object instead of rejecting.
 - Returns: `Promise<Event>` — resolves with the Event object, which provides `type`, `target`, `config`, etc.
 

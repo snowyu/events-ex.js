@@ -8,7 +8,7 @@
 
 > **hasListeners**(`obj`, `type?`): `boolean`
 
-Defined in: [src/has-listeners.js:20](https://github.com/snowyu/events-ex.js/blob/dfafa626c9ca8a0c4a512183ccc8e07750acda01/src/has-listeners.js#L20)
+Defined in: [src/has-listeners.js:20](https://github.com/snowyu/events-ex.js/blob/ab6425664fdb87c93407f72ea5cdc110670857e0/src/has-listeners.js#L20)
 
 Checks if an object has event listeners.
 

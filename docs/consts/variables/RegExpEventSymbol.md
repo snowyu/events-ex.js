@@ -8,4 +8,4 @@
 
 > `const` **RegExpEventSymbol**: `symbol` \| `"@@RegExpEvent"`
 
-Defined in: [src/consts.js:14](https://github.com/snowyu/events-ex.js/blob/dfafa626c9ca8a0c4a512183ccc8e07750acda01/src/consts.js#L14)
+Defined in: [src/consts.js:14](https://github.com/snowyu/events-ex.js/blob/ab6425664fdb87c93407f72ea5cdc110670857e0/src/consts.js#L14)

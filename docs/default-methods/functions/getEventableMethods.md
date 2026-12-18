@@ -8,7 +8,7 @@
 
 > **getEventableMethods**(`aClass`): `object`
 
-Defined in: [src/default-methods.js:15](https://github.com/snowyu/events-ex.js/blob/dfafa626c9ca8a0c4a512183ccc8e07750acda01/src/default-methods.js#L15)
+Defined in: [src/default-methods.js:16](https://github.com/snowyu/events-ex.js/blob/ab6425664fdb87c93407f72ea5cdc110670857e0/src/default-methods.js#L16)
 
 ## Parameters
 
@@ -41,10 +41,11 @@ The mode of asynchronous emission ('serial' or 'parallel').
 `boolean` \| `null`
 
 Controls error handling behavior:
-  - `true`: Always throw listener errors immediately.
-  - `false`: Silently swallow listener errors.
-  - `null`: Throw only for 'error' events with no error listeners (Node.js default).
-  - `undefined` (default): Same as `false` for emitAsync.
+  - `true`: Always throw listener errors immediately, bypassing 'error' listeners.
+  - `false`: Silently swallow listener errors; an 'error' emit never throws.
+  - `null`: For 'error' events, run the listeners first, then always raise.
+  - `undefined` (default): Node semantics for emit (throw an unhandled 'error'),
+    same as `false` for emitAsync.
 
 ###### resultMode?
 
