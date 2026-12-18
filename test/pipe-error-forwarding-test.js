@@ -54,6 +54,19 @@ describe('pipe error forwarding', () => {
 		assert.strictEqual(forwarded, 1);
 	});
 
+	it('forwards error when the target inherits _events via prototype', () => {
+		const x = ee(), parent = ee();
+		let forwarded = 0;
+		x.on('error', () => {});
+		parent.on('error', () => ++forwarded);
+		const child = Object.create(parent);
+
+		pipe(x, child);
+
+		x.emit('error', new Error('boom'));
+		assert.strictEqual(forwarded, 1);
+	});
+
 	it('emitAsync still rejects when the source has no error listener', async () => {
 		const x = ee(), y = ee();
 		pipeAsync(x, y);
