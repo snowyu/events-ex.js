@@ -1,5 +1,5 @@
 import {assert} from "chai"
-import {EventEmitter, createAbortError} from '../src'
+import {EventEmitter, Event, createAbortError} from '../src'
 import {getEventableMethods} from '../src/default-methods'
 import wrapEventEmitter from '../src/wrap-event-emitter'
 import hasListeners from '../src/has-listeners'
@@ -564,6 +564,39 @@ describe('coverage edge cases', () => {
       assert.throws(() => e.off('data', 'not-a-function'), TypeError)
       assert.throws(() => e.off('data', null), TypeError)
       assert.throws(() => e.off('data', 123), TypeError)
+    })
+  })
+
+  // ================================================================
+  // event.js line 69: init() when opts is falsy
+  // The emit paths always pass an options object, so the false branch
+  // of `if (opts)` is only reachable via the public Event API.
+  // ================================================================
+  describe('Event: init without opts', () => {
+    it('should leave config undefined when opts is omitted', () => {
+      const target = {}
+      const evt = Event(target, 'data')
+      assert.instanceOf(evt, Event, 'call without new should still build an Event')
+      assert.strictEqual(evt.target, target)
+      assert.equal(evt.type, 'data')
+      assert.isFalse(evt.stopped)
+      assert.isFalse(evt.aborted)
+      assert.isFalse(evt.resolved)
+      assert.isUndefined(evt.result)
+      assert.isUndefined(evt.config, 'config should stay undefined without opts')
+      assert.isUndefined(evt.end())
+    })
+
+    it('should leave config undefined when opts is an empty object', () => {
+      const evt = new Event({}, 'data', {})
+      assert.isUndefined(evt.config, 'empty opts should not set config')
+    })
+
+    it('should freeze non-empty opts onto config', () => {
+      const opts = { asyncMode: 'parallel' }
+      const evt = new Event({}, 'data', opts)
+      assert.deepEqual(evt.config, opts)
+      assert.isTrue(Object.isFrozen(evt.config), 'config should be frozen')
     })
   })
 })
