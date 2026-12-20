@@ -8,11 +8,12 @@
 
 > **pipe**(`e1`, `e2`, ...`args`): `Object`
 
-Defined in: [src/pipe.js:20](https://github.com/snowyu/events-ex.js/blob/ab6425664fdb87c93407f72ea5cdc110670857e0/src/pipe.js#L20)
+Defined in: [src/pipe.js:21](https://github.com/snowyu/events-ex.js/blob/62f34de1a33c245a43e7dd4bbf4f642a07350eed/src/pipe.js#L21)
 
 Creates a pipeline between two event emitters, so that any events emitted by the first emitter are also emitted by the second emitter.
 An 'error' event is only forwarded to targets that cannot throw it back: targets with their own 'error' listener, or with raiseError: false. Targets without an 'error' listener, or with raiseError: true or null, are skipped, so an error handled by the first emitter never makes its emit throw.
 Chains: when a target is itself a piped source, the event reaches that source's own pipes too. Every emitter receives the event at most once per emit, whichever path it arrives by.
+The result accumulator continues across hops: each target's listeners start from the last non-undefined result accumulated by the chain so far, and `emit` returns that chain result.
 
 ## Parameters
 

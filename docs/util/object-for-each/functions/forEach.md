@@ -8,7 +8,7 @@
 
 > **forEach**(`obj`, `cb`, ...`args`): `void`
 
-Defined in: [src/util/object-for-each.js:6](https://github.com/snowyu/events-ex.js/blob/ab6425664fdb87c93407f72ea5cdc110670857e0/src/util/object-for-each.js#L6)
+Defined in: [src/util/object-for-each.js:6](https://github.com/snowyu/events-ex.js/blob/62f34de1a33c245a43e7dd4bbf4f642a07350eed/src/util/object-for-each.js#L6)
 
 ## Parameters
 

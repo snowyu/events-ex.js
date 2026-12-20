@@ -8,7 +8,7 @@
 
 > **takeChain**(`emitter`): `Set`\<`Object`\>
 
-Defined in: [src/util/chain-hop.js:26](https://github.com/snowyu/events-ex.js/blob/ab6425664fdb87c93407f72ea5cdc110670857e0/src/util/chain-hop.js#L26)
+Defined in: [src/util/chain-hop.js:34](https://github.com/snowyu/events-ex.js/blob/62f34de1a33c245a43e7dd4bbf4f642a07350eed/src/util/chain-hop.js#L34)
 
 Take the chain Set stashed by a forwarding hop, clearing the stash, or
 start a fresh one owned by the emitter when the emit was called directly.

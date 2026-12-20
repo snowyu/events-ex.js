@@ -8,7 +8,7 @@
 
 > **default**(`emitter`): `Object`
 
-Defined in: [src/util/get-emitter-options.js:9](https://github.com/snowyu/events-ex.js/blob/ab6425664fdb87c93407f72ea5cdc110670857e0/src/util/get-emitter-options.js#L9)
+Defined in: [src/util/get-emitter-options.js:9](https://github.com/snowyu/events-ex.js/blob/62f34de1a33c245a43e7dd4bbf4f642a07350eed/src/util/get-emitter-options.js#L9)
 
 Merge an emitter's instance options (setEmitterOptions) with its runtime
 options (configure). Runtime options take precedence. Both are read

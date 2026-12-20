@@ -8,7 +8,7 @@
 
 > **oncePromise**(`emitter`, `type`, `options?`): `Promise`\<[`Event`](../../event/classes/Event.md)\>
 
-Defined in: [src/once-promise.js:24](https://github.com/snowyu/events-ex.js/blob/ab6425664fdb87c93407f72ea5cdc110670857e0/src/once-promise.js#L24)
+Defined in: [src/once-promise.js:24](https://github.com/snowyu/events-ex.js/blob/62f34de1a33c245a43e7dd4bbf4f642a07350eed/src/once-promise.js#L24)
 
 Returns a Promise that resolves with the Event object when the specified event is emitted on the given emitter.
 If an 'error' event is emitted (and the waiting event is not 'error'), the promise rejects by default.

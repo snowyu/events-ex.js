@@ -14,6 +14,18 @@ Re-exports [allOff](../all-off/functions/allOff.md)
 
 ***
 
+### continueEmit
+
+Re-exports [continueEmit](../continue-emit/functions/continueEmit.md)
+
+***
+
+### continueEmitAsync
+
+Re-exports [continueEmitAsync](../continue-emit/functions/continueEmitAsync.md)
+
+***
+
 ### createAbortError
 
 Re-exports [createAbortError](../consts/functions/createAbortError.md)

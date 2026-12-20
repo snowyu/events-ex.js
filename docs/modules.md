@@ -8,6 +8,7 @@
 
 - [all-off](all-off/README.md)
 - [consts](consts/README.md)
+- [continue-emit](continue-emit/README.md)
 - [default-methods](default-methods/README.md)
 - [event](event/README.md)
 - [event-emitter](event-emitter/README.md)

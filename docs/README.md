@@ -14,6 +14,7 @@ Browser-friendly enhanced event emitter [ability][Ability] and class. It's modif
   * **Listener Ordering**: Precise control via the optional `index` parameter in `on()` and `once()`. Supports special values `'first'` and `'last'` to ensure listeners stay at the boundaries.
   * **Regex Subscription**: Subscribe to multiple events using Regular Expressions.
   * **Hook-able System**: Intercept and modify event behavior at the core level.
+  * **Result Chain Across Pipes**: Listener return values accumulate through `this.result`, and `pipe`/`pipeAsync` keep that chain continuous across emitters.
 * **Advanced Asynchronous Features (Specific to `emitAsync`)**:
   * **Configurable Concurrency**: Choose between **Serial** (default) and **Parallel** execution for async listeners.
   * **Result Aggregation**: Strategies to gather return values: `last` (default), `first` (first success), and `collect` (all results).
@@ -156,7 +157,7 @@ db.on('getting', function(key){
 
 #### Async-Only Features: Concurrency & Aggregation
 
-These features apply **only** to the `emitAsync` method.
+`asyncMode` and `signal` apply **only** to the `emitAsync` method; `resultMode` applies to `emit()` as well (serial semantics).
 
 ```js
 const ee = new EventEmitter();
@@ -218,13 +219,13 @@ try {
 
 ### Advanced Features
 
-#### Async Concurrency Engine (For `emitAsync` Only)
+#### Async Concurrency Engine
 
 | Option | Value | Description |
 | :--- | :--- | :--- |
-| **`asyncMode`** | `'serial'` | **(Default)** Listeners run one by one. Supports `this.stopped`. |
-| | `'parallel'` | Listeners run concurrently. `this.stopped` is ignored. |
-| **`resultMode`** | `'last'` | **(Default)** Returns the result of the last listener (or last to finish). |
+| **`asyncMode`** | `'serial'` | **(Default)** Listeners run one by one. Supports `this.stopped`. (`emitAsync` only.) |
+| | `'parallel'` | Listeners run concurrently. `this.stopped` is ignored. (`emitAsync` only.) |
+| **`resultMode`** | `'last'` | **(Default)** Returns the result of the last listener (or last to finish). Applies to `emit()` and `emitAsync()`. |
 | | `'first'` | Returns the first **non-undefined** and **successful** result. Skips errors. |
 | | `'collect'` | Returns an array of all results in registration order. |
 | **`signal`** | `AbortSignal` | An `AbortSignal` from an `AbortController` to cancel async event emission. Only passed via `configure()`, not stored on the instance. |
@@ -234,6 +235,30 @@ try {
 | | `undefined` | **(Default)** Node.js semantics for `emit`: throws only when an `'error'` event has no listeners. Same as `false` for `emitAsync`. |
 
 > 💡 **Tip**: All these options are available for introspection inside listeners via `this.config`. See the [Inspecting Emission Configuration](#inspecting-emission-configuration-via-thisconfig) section.
+
+#### Result Chain Across Pipes
+
+Under `resultMode: 'last'`, listeners on one emitter compose through the shared accumulator: each reads `this.result` and returns the next value. `pipe()` and `pipeAsync()` keep that chain alive across emitters: a target's listeners start from the result accumulated so far instead of a blank one, and the emit returns the chain result.
+
+```js
+import {EventEmitter, pipeAsync} from 'events-ex';
+const source = new EventEmitter(), target = new EventEmitter();
+pipeAsync(source, target);
+source.on('transform', () => 'step1');
+target.on('transform', function () { return this.result + ' -> step2' });
+await source.emitAsync('transform'); // 'step1 -> step2'
+```
+
+- Serial hops continue the accumulator ('last' semantics); pipe `resultMode: 'first'` seeds the winner and keeps it; `'collect'` keeps segments unseeded; `parallel` propagation has no delivery order and does not seed.
+- `emit()` records listener results with the same `resultMode` rules, so the chain works for sync pipes too.
+- Hand-rolled forwarding builds on the same primitive, `continueEmit` / `continueEmitAsync`:
+
+```js
+import {continueEmitAsync} from 'events-ex';
+source.on('transform', async function () {
+  return continueEmitAsync(target, this, 'transform'); // `this` is the in-flight Event
+});
+```
 
 #### Proxy Isolation (Fluent API)
 
@@ -334,6 +359,12 @@ Creates an asynchronous pipeline.
 
 - `options.asyncMode`: Propagation mode (`'serial' | 'parallel'`).
 - `options.resultMode`: Aggregation strategy (`'last'` default | `'first'` | `'collect'`).
+
+Serial hops continue the result accumulator across emitters (see [Result Chain Across Pipes](#result-chain-across-pipes)). `pipe()` does the same for sync emission and returns the chain result.
+
+#### continueEmit(target, event, ...args) / continueEmitAsync(target, event, ...args) _(events-ex/continue-emit)_
+
+Forwards an in-flight event (the listener's `this`) to another emitter as a continuation of its result chain: the target's listeners start from the current `event.result`, and the current emitter is marked delivered so a pipe back cannot loop. `continueEmitAsync` returns the target's `emitAsync` promise.
 
 #### oncePromise(emitter, type[, options]) _(events-ex/once-promise)_
 

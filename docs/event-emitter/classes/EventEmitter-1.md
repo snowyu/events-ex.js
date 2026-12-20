@@ -6,7 +6,7 @@
 
 # Class: EventEmitter
 
-Defined in: [src/event-emitter.js:8](https://github.com/snowyu/events-ex.js/blob/ab6425664fdb87c93407f72ea5cdc110670857e0/src/event-emitter.js#L8)
+Defined in: [src/event-emitter.js:8](https://github.com/snowyu/events-ex.js/blob/62f34de1a33c245a43e7dd4bbf4f642a07350eed/src/event-emitter.js#L8)
 
 ## Classdesc
 
@@ -18,7 +18,7 @@ Class that represents an event emitter.
 
 > **new EventEmitter**(): `EventEmitter`
 
-Defined in: [src/event-emitter.js:8](https://github.com/snowyu/events-ex.js/blob/ab6425664fdb87c93407f72ea5cdc110670857e0/src/event-emitter.js#L8)
+Defined in: [src/event-emitter.js:8](https://github.com/snowyu/events-ex.js/blob/62f34de1a33c245a43e7dd4bbf4f642a07350eed/src/event-emitter.js#L8)
 
 #### Returns
 

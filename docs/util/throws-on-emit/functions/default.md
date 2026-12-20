@@ -8,7 +8,7 @@
 
 > **default**(`target`, `args`): `boolean`
 
-Defined in: [src/util/throws-on-emit.js:18](https://github.com/snowyu/events-ex.js/blob/ab6425664fdb87c93407f72ea5cdc110670857e0/src/util/throws-on-emit.js#L18)
+Defined in: [src/util/throws-on-emit.js:18](https://github.com/snowyu/events-ex.js/blob/62f34de1a33c245a43e7dd4bbf4f642a07350eed/src/util/throws-on-emit.js#L18)
 
 Whether forwarding an emit of `args` to `target` would throw back at the
 source. Mirrors the throw condition of the emit implementation for every

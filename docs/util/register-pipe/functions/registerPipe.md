@@ -8,7 +8,7 @@
 
 > **registerPipe**(`e1`, `e2`, `name`, `createMethod`): `object`
 
-Defined in: [src/util/register-pipe.js:22](https://github.com/snowyu/events-ex.js/blob/ab6425664fdb87c93407f72ea5cdc110670857e0/src/util/register-pipe.js#L22)
+Defined in: [src/util/register-pipe.js:22](https://github.com/snowyu/events-ex.js/blob/62f34de1a33c245a43e7dd4bbf4f642a07350eed/src/util/register-pipe.js#L22)
 
 Registers e2 as a pipe target of e1 and, if the method `name` on e1 has not
 been patched yet, patches it with the method built by `createMethod(pipes)`.

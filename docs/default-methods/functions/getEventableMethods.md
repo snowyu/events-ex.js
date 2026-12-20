@@ -8,7 +8,7 @@
 
 > **getEventableMethods**(`aClass`): `object`
 
-Defined in: [src/default-methods.js:16](https://github.com/snowyu/events-ex.js/blob/ab6425664fdb87c93407f72ea5cdc110670857e0/src/default-methods.js#L16)
+Defined in: [src/default-methods.js:17](https://github.com/snowyu/events-ex.js/blob/62f34de1a33c245a43e7dd4bbf4f642a07350eed/src/default-methods.js#L17)
 
 ## Parameters
 
@@ -70,6 +70,7 @@ A proxy object representing the configured EventEmitter.
 > **emit**(...`args`): `any`
 
 Emits the specified event type with the given arguments.
+Listener return values are accumulated into the event per the emitter's resultMode ('last' by default), and the chain continues across sync pipe hops.
 
 #### Parameters
 
@@ -83,7 +84,7 @@ The event type followed by any number of arguments to be passed to the listener 
 
 `any`
 
-The result of the event.
+The event's accumulated result, or undefined when it has no listeners.
 
 ### emitAsync()
 
