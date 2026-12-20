@@ -18,7 +18,7 @@ if (typeof Promise.any !== 'function') {
     return new Promise((resolve, reject) => {
       promises = Array.from(promises);
       const len = promises.length;
-      let errors = [];
+      const errors = [];
       let rejectedCount = 0;
 
       if (len === 0) {

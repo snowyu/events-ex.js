@@ -551,7 +551,7 @@ async function _runParallelListeners(promises, evt, resultMode) {
   } else if (resultMode === 'first') {
     try {
       await Promise.any(promises.map(p => p.then(res => res === undefined ? Promise.reject() : res)))
-    } catch (e) {
+    } catch {
       // If all rejected or returned undefined, ignore
     }
   } else {

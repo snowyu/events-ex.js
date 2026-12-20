@@ -84,7 +84,7 @@
     "clean.lib": "rm -fr lib",
     "doc": "typedoc --plugin none --out web ./src",
     "doc.md": "typedoc --plugin typedoc-plugin-markdown --out docs ./src",
-    "lint": "npx eslint --config .eslintrc.yml src",
+    "lint": "eslint src",
     "lint.fix": "npm run lint -- --fix",
     "release": "npm run clean && npm run build && git add docs -f && git ci -m 'docs: update API docs' && npx commit-and-tag-version -s",
     "release.alpha": "npm run release -- --prerelease alpha",
