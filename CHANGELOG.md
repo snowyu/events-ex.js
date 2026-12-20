@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.6.0](https://github.com///compare/v2.5.1...v2.6.0) (2026-12-20)
+
+### Features
+
+* **chain:** continue the result accumulator across emitter hops ([a3da76a](https://github.com///commit/a3da76aad8c1e9b1daab2106576f392a49ce123a)), closes [#6](https://github.com///issues/6)
+
 ## [2.5.1](https://github.com///compare/v2.5.0...v2.5.1) (2026-12-18)
 
 ### Bug Fixes
