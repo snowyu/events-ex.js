@@ -10,6 +10,7 @@
   * **监听器排序**：通过 `on()` 和 `once()` 的可选 `index` 参数精确控制执行顺序。支持特殊值 `'first'` 和 `'last'` 以确保监听器始终保持在边界。
   * **正则表达式订阅**：支持使用正则表达式订阅多个匹配的事件。
   * **可挂载(Hook-able)系统**：允许在核心层面拦截并修改事件行为。
+  * **跨管道结果链**：监听器返回值经 `this.result` 累加，`pipe`/`pipeAsync` 让该链跨发射器保持连续。
 * **高级异步特性 (仅针对 `emitAsync`)**：
   * **可配置的并发性**：异步监听器支持 **顺序(Serial)**（默认）和 **并发(Parallel)** 执行。
   * **结果聚合策略**：支持多种收集返回值的方式：`last`（默认）、`first`（首个成功结果）和 `collect`（所有结果）。
@@ -129,7 +130,7 @@ db.on('getting', function(key){
 
 #### 异步专用特性：并发与聚合
 
-这些特性**仅适用于** `emitAsync` 方法。
+`asyncMode` 与 `signal` **仅适用于** `emitAsync` 方法；`resultMode` 同样适用于 `emit()`（串行语义）。
 
 ```js
 const ee = new EventEmitter();
@@ -191,13 +192,13 @@ try {
 
 ### 高级特性
 
-#### 异步并发引擎 (仅针对 `emitAsync`)
+#### 异步并发引擎
 
 | 选项 | 取值 | 说明 |
 | :--- | :--- | :--- |
-| **`asyncMode`** | `'serial'` | **(默认)** 监听器逐个运行。支持 `this.stopped` 中断。 |
-| | `'parallel'` | 监听器并发运行。忽略 `this.stopped`。 |
-| **`resultMode`** | `'last'` | **(默认)** 返回最后一个监听器的结果（并发模式下为最后一个完成的）。 |
+| **`asyncMode`** | `'serial'` | **(默认)** 监听器逐个运行。支持 `this.stopped` 中断。（仅 `emitAsync`） |
+| | `'parallel'` | 监听器并发运行。忽略 `this.stopped`。（仅 `emitAsync`） |
+| **`resultMode`** | `'last'` | **(默认)** 返回最后一个监听器的结果（并发模式下为最后一个完成的）。适用于 `emit()` 与 `emitAsync()`。 |
 | | `'first'` | 返回第一个 **非 undefined** 且 **成功** 的结果。自动跳过错误。 |
 | | `'collect'` | 按注册顺序以数组形式返回所有监听器的结果。 |
 | **`signal`** | `AbortSignal` | 通过 `AbortController` 创建的信号，用于取消异步事件发射。仅在 `configure()` 中传递，不会固化到实例上。 |
@@ -207,6 +208,30 @@ try {
 | | `undefined` | **(默认值)** `emit` 沿用 Node.js 语义：`'error'` 无监听器时才抛出。对 `emitAsync` 等同于 `false`。 |
 
 > 💡 **提示**：以上所有选项均可通过 `this.config` 在监听器内部自省。参见[通过 this.config 检查发射配置](#通过-thisconfig-检查发射配置)小节。
+
+#### 跨管道结果链
+
+在 `resultMode: 'last'` 下，同一发射器上的监听器通过共享累加器组合：每个监听器读取 `this.result` 并返回下一个值。`pipe()` 与 `pipeAsync()` 让这条链跨发射器保持连续：目标的监听器从已累加的结果起步，而非空白累加器，emit 返回整条链的结果。
+
+```js
+import {EventEmitter, pipeAsync} from 'events-ex';
+const source = new EventEmitter(), target = new EventEmitter();
+pipeAsync(source, target);
+source.on('transform', () => 'step1');
+target.on('transform', function () { return this.result + ' -> step2' });
+await source.emitAsync('transform'); // 'step1 -> step2'
+```
+
+- 串行 hop 延续累加器（'last' 语义）；管道 `resultMode: 'first'` 注入胜者并保持；`'collect'` 不注入；`parallel` 传播无投递顺序，不注入。
+- `emit()` 按同样的 `resultMode` 规则记录监听器结果，同步管道同样支持结果链。
+- 手工转发的支持原语：`continueEmit` / `continueEmitAsync`：
+
+```js
+import {continueEmitAsync} from 'events-ex';
+source.on('transform', async function () {
+  return continueEmitAsync(target, this, 'transform'); // `this` 即进行中的 Event
+});
+```
 
 #### 代理隔离 (Fluent API)
 
@@ -294,6 +319,12 @@ eventable(MyClass, {
 
 - `options.asyncMode`: 传播模式 (`'serial' | 'parallel'`)。
 - `options.resultMode`: 结果聚合策略（`'last'` 默认 | `'first'` | `'collect'`）。
+
+串行 hop 会跨发射器延续结果累加器（参见[跨管道结果链](#跨管道结果链)）。`pipe()` 对同步发射提供同样能力并返回链结果。
+
+#### continueEmit(target, event, ...args) / continueEmitAsync(target, event, ...args) _(events-ex/continue-emit)_
+
+将进行中的事件（监听器内的 `this`）作为结果链的延续转发到另一个发射器：目标的监听器从当前 `event.result` 起步，且当前发射器被标记为已投递，回接管道不会成环。`continueEmitAsync` 返回目标的 `emitAsync` Promise。
 
 #### oncePromise(emitter, type[, options]) _(events-ex/once-promise)_
 

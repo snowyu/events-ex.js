@@ -3,6 +3,7 @@ import {EventEmitter} from './event-emitter'
 
 export * from './all-off'
 export * from './consts'
+export * from './continue-emit'
 export * from './event'
 export * from './eventable'
 export * from './event-emitter'

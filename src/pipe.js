@@ -1,6 +1,6 @@
 import {methods} from './wrap-event-emitter'
 import registerPipe, {snapshotTargets} from './util/register-pipe'
-import {chainHop, takeChain} from './util/chain-hop'
+import {chainHop, takeChain, peekChainResult} from './util/chain-hop'
 import throwsOnEmit from './util/throws-on-emit'
 import validObject from './util/valid-object'
 
@@ -10,6 +10,7 @@ const emit = methods.emit
  * Creates a pipeline between two event emitters, so that any events emitted by the first emitter are also emitted by the second emitter.
  * An 'error' event is only forwarded to targets that cannot throw it back: targets with their own 'error' listener, or with raiseError: false. Targets without an 'error' listener, or with raiseError: true or null, are skipped, so an error handled by the first emitter never makes its emit throw.
  * Chains: when a target is itself a piped source, the event reaches that source's own pipes too. Every emitter receives the event at most once per emit, whichever path it arrives by.
+ * The result accumulator continues across hops: each target's listeners start from the last non-undefined result accumulated by the chain so far, and `emit` returns that chain result.
  *
  * @param {import('./event-emitter').EventEmitter} e1 - The first event emitter.
  * @param {import('./event-emitter').EventEmitter} e2 - The second event emitter.
@@ -25,15 +26,21 @@ export function pipe(e1, e2/* , name */) {
 	return registerPipe(e1, e2, name, function (pipes) {
 		return function () {
 			const delivered = takeChain(this)
+			// Peek the seed: with no listeners the inner emit never consumes
+			// it, but the chain must still continue.
+			const seed = peekChainResult(this)
 			const data = snapshotTargets(pipes)
-			emit.apply(this, arguments)
+			let chain = emit.apply(this, arguments)
+			if (chain === undefined) {chain = seed}
 			let emitter
 			for (let i = 0; (emitter = data[i]); ++i) {
 				if (delivered.has(emitter)) {continue}
 				if (throwsOnEmit(emitter, arguments)) {continue}
 				delivered.add(emitter)
-				chainHop(emitter[name] || emit, emitter, arguments, delivered)
+				const res = chainHop(emitter[name] || emit, emitter, arguments, delivered, chain)
+				if (res !== undefined) {chain = res}
 			}
+			return chain
 		}
 	})
 };

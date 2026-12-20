@@ -5,14 +5,15 @@
  * @param {import('./event-emitter').EventEmitter} target - Who trigger the event
  * @param {string} type - The event type name
  * @param {Object} [opts] - The emission configuration options
+ * @param {*} [result] - Initial accumulator applied before any listener runs, used when this emit continues a piped chain
  * @returns {Event} - The new Event instance.
  */
-export function Event(target, type, opts) {
+export function Event(target, type, opts, result) {
   if (!(this instanceof Event)) {
-    const evt = new Event(target, type, opts)
+    const evt = new Event(target, type, opts, result)
     return evt
   }
-  this.init(target, type, opts)
+  this.init(target, type, opts, result)
 }
 
 /**
@@ -21,8 +22,9 @@ export function Event(target, type, opts) {
  * @param {string} type - The event type name.
  * @param {Object} [opts] - The emission configuration options (asyncMode, resultMode, signal, raiseError, etc.).
  *   Stored as a frozen object on `this.config` for listener introspection.
+ * @param {*} [result] - Initial accumulator for a continued chain; under resultMode 'first' it also marks the event resolved so no listener can overwrite the winner.
  */
-Event.prototype.init = function(target, type, opts) {
+Event.prototype.init = function(target, type, opts, result) {
   /**
    * Who trigger the event
    * @type {Object}
@@ -49,10 +51,14 @@ Event.prototype.init = function(target, type, opts) {
   this.resolved = false
   /**
    * Keep your event result here if any.
+   * Seeded with the accumulator when the emit continues a piped chain.
    * @type {*}
    * @public
    */
-  this.result = undefined
+  this.result = result
+  if (result !== undefined && opts && opts.resultMode === 'first') {
+    this.resolved = true
+  }
   /**
    * The type of the event.
    * @type {string}

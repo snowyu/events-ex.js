@@ -1,6 +1,7 @@
 import {defineProperty, isArray, isFunction, isNumber, isObject, isRegExp as _isRegExp, isUndefined, isRegExpStr, toRegExp } from 'util-ex'
 import './util/promise-any'
 import getEmitterOptions from './util/get-emitter-options'
+import {takeChainResult} from './util/chain-hop'
 import {RegExpEventSymbol, createAbortError} from './consts'
 import {Event} from './event';
 
@@ -184,8 +185,9 @@ export function getEventableMethods(aClass) {
 
     /**
      * Emits the specified event type with the given arguments.
+     * Listener return values are accumulated into the event per the emitter's resultMode ('last' by default), and the chain continues across sync pipe hops.
      * @param {...*} args - The event type followed by any number of arguments to be passed to the listener functions.
-     * @returns {*} The result of the event.
+     * @returns {*} The event's accumulated result, or undefined when it has no listeners.
      */
     emit(/* type, msg , ... */) {
       const r = _emit.apply(this, arguments)
@@ -193,7 +195,9 @@ export function getEventableMethods(aClass) {
       const args = r.args
       const listeners = r.listeners
       const opts = getEmitterOptions(this)
-      const evt = Event(this, r.type, opts)
+      const evt = Event(this, r.type, opts, takeChainResult(this))
+      const resultMode = opts.resultMode || 'last'
+      if (resultMode === 'collect') {evt.result = []}
       const errs = []
       let _throwErr
       try {
@@ -201,10 +205,19 @@ export function getEventableMethods(aClass) {
         let listener
         while (listener = listeners[i]){
           try {
-            _notify(listener, evt, args)
-            if (evt.stopped) {break}
+            const result = _notify(listener, evt, args)
+            if (result !== undefined) {
+              if (resultMode === 'first') {
+                if (!evt.resolved) { evt.result = result; evt.resolved = true }
+              } else if (resultMode === 'last') {
+                evt.result = result
+              }
+            }
+            if (resultMode === 'collect') {evt.result.push(result)}
+            if (evt.stopped || (resultMode === 'first' && evt.resolved)) {break}
           } catch(err) {
             if (opts.raiseError === true) {throw err}
+            if (resultMode === 'collect') {evt.result.push(undefined)}
             errs.push({err: err, listener: listener})
           }
           ++i
@@ -240,7 +253,7 @@ export function getEventableMethods(aClass) {
       if (!r) {return}
       const args = r.args
       const listeners = r.listeners
-      const evt = Event(this, r.type, options)
+      const evt = Event(this, r.type, options, takeChainResult(this))
       let _throwErr
       try {
         await _executeAsync.call(this, listeners, evt, args, options)
